@@ -34,10 +34,3 @@ class UserRegistrationForm(forms.Form) :
 class UserLoginForm(forms.Form) :
     username = forms.CharField(label='Username', widget=forms.TextInput(attrs={'class':'form-control'}))
     password = forms.CharField(label='Password', widget=forms.PasswordInput(attrs={'class':'form-control',}))
-
-    def clean_username(self) :
-        username = self.cleaned_data['username']
-        user = User.objects.filter(username=username).exists()
-        if not user:
-            raise ValidationError('User not found')
-        return username
