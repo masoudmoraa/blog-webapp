@@ -4,4 +4,10 @@
 
     <h2>{{user.username}}</h2>
 
+    <div class="card">
+        {% for post in posts %}
+            <a href="{% url 'home:post_detail' post.id post.slug %}" class="card-body"> {{post.body|truncatewords:5}} </a>
+        {% endfor %}
+    </div>
+
 {% endblock %}
