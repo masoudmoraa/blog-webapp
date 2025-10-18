@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <p> {{ post.user.username }} - {{ post.updated|date:'D d M Y' }} </p>
+    {% if request.user.id == post.user.id %}
+    <a href="{% url 'home:post_update' post.id %}" class="btn btn-info">Update</a>
+    <a href="{% url 'home:post_delete' post.id %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+    <p> <a href="{% url 'account:profile' post.user.id %}">{{ post.user.username }}</a> - {{ post.updated|date:'D d M Y' }} </p>
     <p>{{ post.body }} </p>
 {% endblock %}
