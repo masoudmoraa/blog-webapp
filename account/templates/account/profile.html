@@ -4,6 +4,10 @@
 
     <h2>{{user.username}}</h2>
 
+    {% if request.user.id == user.id %}
+    <a href="{% url 'home:new_post' %}" class="btn btn-primary"> New Post</a>
+    {% endif %}
+
     <div class="card">
         {% for post in posts %}
             <a href="{{ post.get_absolute_url }}" class="card-body"> {{post.body|truncatewords:5}} </a>
