@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from home.models import Post
+from .models import Relation
 
 
 class UserRegisterView(View):
@@ -67,9 +68,30 @@ class UserLogoutView(LoginRequiredMixin, View):
 class UserProfileView(LoginRequiredMixin, View):
     def get(self, request, user_id):
         user = get_object_or_404(User, pk=user_id)
-        posts = Post.objects.filter(user=user)
-        return render(request, 'account/profile.html', {'user': user, 'posts': posts})
+        # posts = Post.objects.filter(user=user)
+        posts = user.posts.all()
+        is_following = Relation.objects.filter(from_user=request.user, to_user=user).exists()
+        return render(request, 'account/profile.html', {'user': user, 'posts': posts, 'is_following': is_following})
+
+class UserFollowView(LoginRequiredMixin, View):
+    def get(self, request, user_id):
+        user = User.objects.get(pk=user_id)
+        if Relation.objects.filter(from_user=request.user, to_user=user).exists():
+            messages.error(request, 'You are already following', extra_tags='alert-danger')
+        else :
+            Relation.objects.create(from_user=request.user, to_user=user)
+            messages.success(request, 'User followed', extra_tags='alert-success')
+        return redirect('account:profile', user_id)
 
 
-    def post(self, request, user_id):
-        pass
+
+class UserUnfollowView(LoginRequiredMixin, View):
+    def get(self, request, user_id):
+        user = User.objects.get(pk=user_id)
+        rel = Relation.objects.filter(from_user=request.user, to_user=user)
+        if not rel.exists():
+            messages.error(request, 'You are not following', extra_tags='alert-danger')
+        else :
+            rel.delete()
+            messages.success(request,'User unfollowed', extra_tags='alert-success')
+        return redirect('account:profile', user_id)

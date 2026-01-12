@@ -2,10 +2,22 @@
 
 {% block content %}
 
-    <h2>{{user.username}}</h2>
+    <h2 class="text-center">{{user.username}}</h2>
 
     {% if request.user.id == user.id %}
     <a href="{% url 'home:new_post' %}" class="btn btn-primary"> New Post</a>
+    {% endif %}
+
+    {% if request.user.id != user.id %}
+        {% if is_following %}
+            <div class="text-center">
+                <a href="{% url 'account:unfollow' user.id %}" class="btn btn-light"> Unfollow</a>
+            </div>
+        {% else %}
+            <div class="text-center">
+                <a href="{% url 'account:follow' user.id %}" class="btn btn-dark"> Follow</a>
+            </div>
+        {% endif %}
     {% endif %}
 
     <div class="card">
