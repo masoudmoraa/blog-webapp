@@ -7,4 +7,37 @@
     {% endif %}
     <p> <a href="{% url 'account:profile' post.user.id %}">{{ post.user.username }}</a> - {{ post.updated|date:'D d M Y' }} </p>
     <p>{{ post.body }} </p>
+    <hr/>
+
+    {% if request.user.is_authenticated %}
+        <form action="" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="submit" value="Send">
+        </form> <br/>
+    {% else %}
+        <p class="alert alert-danger"> Please log in to write comment. </p>
+    {% endif %}
+
+<!--    <p> {{comments.count}} comments </p>-->
+    {% for comment in comments %}
+        <div class="card bg-dark text-white">
+            <p class="card-header">{{ comment.user }} | {{ comment.created_at|timesince }}</p>
+            <p class="card-body"> {{comment.body}} </p>
+
+            {% if request.user.is_authenticated %}
+                <form action="{% url 'home:add_reply' post.id comment.id %}" method="post">
+                    {% csrf_token%}
+                    {{ reply_form.as_p }}
+                    <input type="submit" value="Send">
+                </form>
+            {% endif %}
+            {% for reply in comment.replies.all %}
+                <p class="bg-primary p-2 m-2"> {{reply.user}} <br/> {{reply.body}} </p>
+            {% endfor %}
+
+        </div> <br/>
+    {% empty %}
+        <p> No comments </p>
+    {% endfor %}
 {% endblock %}

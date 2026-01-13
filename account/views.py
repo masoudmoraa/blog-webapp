@@ -37,6 +37,11 @@ class UserLoginView(View):
     form_class = UserLoginForm
     template_name = 'account/login.html'
 
+    def setup(self, request, *args, **kwargs):
+        # None is the alternative
+        self.next = request.GET.get('next', None)
+        return super().setup(request, *args, **kwargs)
+
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             return redirect('home:home')
@@ -55,6 +60,10 @@ class UserLoginView(View):
             if user is not None:
                 login(request, user)
                 messages.success(request, 'Login successful', extra_tags='alert-success')
+
+                if self.next:
+                    return redirect(self.next)
+
                 return redirect('home:home')
             messages.error(request, 'Invalid username or password', extra_tags='alert-danger')
         return render(request, self.template_name, {'form': form})
