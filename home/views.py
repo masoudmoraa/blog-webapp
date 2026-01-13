@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
 from .models import Post, Comment, Like
-from .forms import PostUpdateForm, PostNewForm, CommentCreateForm, CommentReplyForm
+from .forms import PostUpdateForm, PostNewForm, CommentCreateForm, CommentReplyForm, PostSearchForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.utils.text import slugify
@@ -12,11 +12,16 @@ from django.utils.decorators import method_decorator
 
 
 class HomeView(View):
+    form_class = PostSearchForm
+
     def get(self, request):
         posts = Post.objects.all()
         # posts = Post.objects.order_by('body')
         # posts = Post.objects.order_by('-created')
-        return render(request, 'home/index.html', {'posts': posts})
+
+        if request.GET.get('search'):
+            posts = posts.filter(body__icontains=request.GET.get('search'))
+        return render(request, 'home/index.html', {'posts': posts, 'form': self.form_class})
 
 class PostDetailView(View):
     form_class = CommentCreateForm
