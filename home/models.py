@@ -19,6 +19,9 @@ class Post(models.Model):
     def get_absolute_url(self):
         return reverse('home:post_detail', args=[self.id, self.slug])
 
+    def likes_count(self):
+        return self.likes.count()
+
 
 
 class Comment(models.Model):
@@ -32,3 +35,10 @@ class Comment(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.body[:30]}'
+
+class Like(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='likes')
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='likes')
+
+    def __str__(self):
+        return f'{self.user} - {self.post.slug}'

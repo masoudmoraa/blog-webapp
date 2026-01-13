@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from .models import Post, Comment
+from .models import Post, Comment, Like
 from .forms import PostUpdateForm, PostNewForm, CommentCreateForm, CommentReplyForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
@@ -30,7 +30,8 @@ class PostDetailView(View):
         # post = Post.objects.get(pk=post_id, slug=post_slug)
         # post = get_object_or_404(Post, pk=post_id, slug=post_slug)
         comments = self.post_instance.comments.filter(is_reply=False)
-        return render(request, 'home/post_detail.html', {'post': self.post_instance, 'comments': comments, 'form': self.form_class, 'reply_form': self.form_class_reply})
+        return render(request, 'home/post_detail.html', {'post': self.post_instance,
+                                                         'comments': comments, 'form': self.form_class, 'reply_form': self.form_class_reply})
 
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):
@@ -118,4 +119,16 @@ class PostAddReplyView(LoginRequiredMixin, View):
             reply.is_reply = True
             reply.save()
             messages.success(request, 'Your reply has been saved.', extra_tags='alert-success')
+        return redirect('home:post_detail', post_id=post_id, post_slug=post.slug)
+
+class PostLikeView(LoginRequiredMixin, View):
+    def get(self, request, post_id):
+        post = get_object_or_404(Post, pk=post_id)
+        record = Like.objects.filter(user=request.user, post=post)
+        if(record.exists()):
+            record.delete()
+            messages.success(request, 'Like has been deleted.', extra_tags='alert-success')
+        else :
+            Like.objects.create(user=request.user, post=post)
+            messages.success(request, 'Like has been created.', extra_tags='alert-success')
         return redirect('home:post_detail', post_id=post_id, post_slug=post.slug)
