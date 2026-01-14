@@ -1,7 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from .forms import UserRegistrationForm, UserLoginForm
+from .forms import UserRegistrationForm, UserLoginForm, EditUserForm
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -104,3 +104,20 @@ class UserUnfollowView(LoginRequiredMixin, View):
             rel.delete()
             messages.success(request,'User unfollowed', extra_tags='alert-success')
         return redirect('account:profile', user_id)
+
+class EditUserView(LoginRequiredMixin, View):
+    form_class = EditUserForm
+
+    def get(self, request):
+        form = self.form_class(instance=request.user.profile, initial={'email':request.user.email})
+        return render(request, 'account/edit_profile.html', {'form': form})
+
+    def post(self, request):
+        form = self.form_class(request.POST, instance=request.user.profile)
+        if form.is_valid():
+            form.save()
+            cd = form.cleaned_data
+            request.user.email = cd['email']
+            request.user.save()
+            messages.success(request, 'Profile updated', extra_tags='alert-success')
+        return redirect('account:profile', request.user.id)

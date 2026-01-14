@@ -5,7 +5,8 @@
     <h2 class="text-center">{{user.username}}</h2>
 
     {% if request.user.id == user.id %}
-    <a href="{% url 'home:new_post' %}" class="btn btn-primary"> New Post</a>
+        <a href="{% url 'home:new_post' %}" class="btn btn-primary"> New Post</a>
+        <a href="{% url 'account:edit_user' %}" class="btn btn-info"> Edit Profile</a>
     {% endif %}
 
     {% if request.user.id != user.id %}
